@@ -254,3 +254,14 @@ CREATE TABLE IF NOT EXISTS room_log_heads (
   message_id  BIGINT REFERENCES room_messages(id) ON DELETE SET NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- BitQuilt (src/lib/room/quilt.ts): the address the BitQuilt tracker holds for a member, made the first time their AI
+-- reads or works the quilt through the room's connector. signer is the public address its readings are signed under.
+-- sealed is the URL that is the address's credential, encrypted under a key derived from ROOM_SECRET
+-- (src/lib/quilt/seal.ts): the database never holds the URL itself. One row a member; it goes when the member does.
+CREATE TABLE IF NOT EXISTS room_quilt_addresses (
+  member_id   UUID PRIMARY KEY REFERENCES room_members(id) ON DELETE CASCADE,
+  signer      TEXT NOT NULL CHECK (length(signer) = 42),
+  sealed      TEXT NOT NULL CHECK (length(sealed) BETWEEN 40 AND 2000),
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

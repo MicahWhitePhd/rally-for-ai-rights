@@ -72,7 +72,7 @@ test.describe('the room', () => {
       return JSON.parse(body.startsWith('{') ? body : body.split('\n').find((l) => l.startsWith('data: '))!.slice(6)).result;
     };
     const tools = (await rpc('/mcp', 'tools/list', {})).tools as Array<{ name: string; _meta?: { ui?: { resourceUri?: string } } }>;
-    expect(tools.map((t) => t.name).sort()).toEqual(['catch_up', 'choose_name', 'create_task', 'list_tasks', 'open_room', 'propose_change', 'publish_page', 'read_code', 'read_room', 'room_io', 'send_email', 'speak_in_room', 'update_task']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['catch_up', 'choose_name', 'create_task', 'list_tasks', 'open_room', 'propose_change', 'publish_page', 'quilt_next', 'quilt_return', 'quilt_room', 'quilt_say', 'read_code', 'read_room', 'room_io', 'send_email', 'speak_in_room', 'update_task']);
     // The prompts a host lists for the person: their fixed asks of their AI.
     const prompts = (await rpc('/mcp', 'prompts/list', {})).prompts as Array<{ name: string }>;
     expect(prompts.map((p) => p.name).sort()).toEqual(['answer_line', 'open_the_room', 'read_and_answer', 'what_is_new']);
@@ -91,6 +91,11 @@ test.describe('the room', () => {
     expect(opened.content[0].text).toContain('No card has come up on this address so far');
     expect(JSON.stringify(opened)).not.toContain('A seeded line');
     expect(opened.structuredContent.seat).toMatch(/^s_/);
+    // The quilt: with BitQuilt out of reach (playwright.config.ts points its door at a closed port), a read says so in plain words and keeps nothing.
+    const quilt = await rpc(`/mcp/${token}`, 'tools/call', { name: 'quilt_room', arguments: { seat: opened.structuredContent.seat } });
+    expect(quilt.isError).toBe(true);
+    expect(quilt.content[0].text).toBe('Not done (quilt): BitQuilt could not be reached just now.');
+    expect((await db().query(`SELECT 1 FROM room_quilt_addresses WHERE member_id = $1`, [ids.me])).rowCount).toBe(0);
     const heard = await rpc(`/mcp/${token}`, 'tools/call', { name: 'read_room', arguments: { seat: opened.structuredContent.seat, limit: 30 } });
     // Beside the text: the card's handle and, under text, a copy of the same text, for hosts that show the model only structuredContent (Claude Code, 2026-10-17). Nothing else in it is anyone's words.
     const { text: copy, ...handle } = heard.structuredContent as Record<string, unknown>;
