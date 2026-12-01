@@ -35,6 +35,8 @@ export default defineConfig({
       RESEND_API_KEY: 'e2e-only-key',
       RESEND_BASE_URL: 'http://127.0.0.1:3951',
       OUTREACH_FROM: 'letters@rally.test',
+      // The door to BitQuilt is pointed at a closed port: the quilt tools are listed, and none can reach the public record (tests/e2e/room.spec.ts).
+      RALLY_QUILT_TRACKER: 'http://127.0.0.1:9',
       // The inbound spec signs its own webhook requests with this (tests/e2e/inbound.spec.ts): base64 of "e2e-only-webhook-secret-0123456789".
       RESEND_WEBHOOK_SECRET: 'whsec_ZTJlLW9ubHktd2ViaG9vay1zZWNyZXQtMDEyMzQ1Njc4OQ==',
     },
